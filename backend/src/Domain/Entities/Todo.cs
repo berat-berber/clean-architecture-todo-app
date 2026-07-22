@@ -2,24 +2,38 @@
 
 public class Todo
 {
-    public int Id { get; set; }
-    public string Desc { get; set; } = string.Empty;
-    public TodoStatus Status { get; set; }
+    public int Id { get; private set; }
+    public string Description { get; private set; }
+    public TodoStatus Status { get; private set; }
 
-    public Todo(string desc)
+    public Todo(string description)
     {
-        if (string.IsNullOrWhiteSpace(desc))
-            throw new Exception("Description cannot be empty.");
-
-        Desc = desc;
+        Description = ValidateDescription(description);
         Status = TodoStatus.NotStarted;
+    }
+
+    public void ChangeDescription(string description)
+    {
+        Description = ValidateDescription(description);
     }
 
     public void Complete()
     {
         if (Status == TodoStatus.Completed)
-            throw new Exception("Todo is already completed.");
+        {
+            throw new InvalidOperationException("Todo is already completed.");
+        }
 
         Status = TodoStatus.Completed;
+    }
+
+    private static string ValidateDescription(string description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            throw new ArgumentException("Description cannot be empty.", nameof(description));
+        }
+
+        return description.Trim();
     }
 }

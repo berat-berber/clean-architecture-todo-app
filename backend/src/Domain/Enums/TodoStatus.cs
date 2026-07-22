@@ -3,6 +3,5 @@
 public enum TodoStatus
 {
     NotStarted,
-    InProgress,
     Completed
 }
