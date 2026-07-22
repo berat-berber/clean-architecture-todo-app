@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using Application.Todos;
-using Application.Todos.Commands;
 using Application.Todos.Queries;
 using Infrastructure.Persistence;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using WebAPI.Errors;
 
@@ -20,12 +20,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddScoped<ITodoRepository, TodoRepository>();
-builder.Services.AddScoped<GetTodosQueryHandler>();
-builder.Services.AddScoped<GetTodoByIdQueryHandler>();
-builder.Services.AddScoped<CreateTodoCommandHandler>();
-builder.Services.AddScoped<UpdateTodoCommandHandler>();
-builder.Services.AddScoped<DeleteTodoCommandHandler>();
-builder.Services.AddScoped<CompleteTodoCommandHandler>();
+builder.Services.AddMediatR(configuration =>
+    configuration.RegisterServicesFromAssemblyContaining<GetTodosQuery>());
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 

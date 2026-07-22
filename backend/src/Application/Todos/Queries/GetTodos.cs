@@ -1,8 +1,11 @@
+using MediatR;
+
 namespace Application.Todos.Queries;
 
-public sealed record GetTodosQuery;
+public sealed record GetTodosQuery : IRequest<IReadOnlyList<TodoDto>>;
 
 public sealed class GetTodosQueryHandler
+    : IRequestHandler<GetTodosQuery, IReadOnlyList<TodoDto>>
 {
     private readonly ITodoRepository _todoRepository;
 
@@ -11,9 +14,9 @@ public sealed class GetTodosQueryHandler
         _todoRepository = todoRepository;
     }
 
-    public async Task<IReadOnlyList<TodoDto>> HandleAsync(
+    public async Task<IReadOnlyList<TodoDto>> Handle(
         GetTodosQuery query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var todos = await _todoRepository.GetAllAsync(cancellationToken);
 

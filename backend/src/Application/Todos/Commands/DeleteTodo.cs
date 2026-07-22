@@ -1,8 +1,11 @@
+using MediatR;
+
 namespace Application.Todos.Commands;
 
-public sealed record DeleteTodoCommand(int Id);
+public sealed record DeleteTodoCommand(int Id) : IRequest;
 
 public sealed class DeleteTodoCommandHandler
+    : IRequestHandler<DeleteTodoCommand>
 {
     private readonly ITodoRepository _todoRepository;
 
@@ -11,9 +14,9 @@ public sealed class DeleteTodoCommandHandler
         _todoRepository = todoRepository;
     }
 
-    public async Task HandleAsync(
+    public async Task Handle(
         DeleteTodoCommand command,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var todo = await _todoRepository.GetByIdAsync(command.Id, cancellationToken)
             ?? throw new TodoNotFoundException(command.Id);

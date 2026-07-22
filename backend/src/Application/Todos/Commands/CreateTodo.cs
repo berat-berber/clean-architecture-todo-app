@@ -1,10 +1,12 @@
 using Domain;
+using MediatR;
 
 namespace Application.Todos.Commands;
 
-public sealed record CreateTodoCommand(string Description);
+public sealed record CreateTodoCommand(string Description) : IRequest<TodoDto>;
 
 public sealed class CreateTodoCommandHandler
+    : IRequestHandler<CreateTodoCommand, TodoDto>
 {
     private readonly ITodoRepository _todoRepository;
 
@@ -13,9 +15,9 @@ public sealed class CreateTodoCommandHandler
         _todoRepository = todoRepository;
     }
 
-    public async Task<TodoDto> HandleAsync(
+    public async Task<TodoDto> Handle(
         CreateTodoCommand command,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var todo = new Todo(command.Description);
 

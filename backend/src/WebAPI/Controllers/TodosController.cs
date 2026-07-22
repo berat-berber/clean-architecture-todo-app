@@ -1,6 +1,7 @@
 using Application.Todos;
 using Application.Todos.Commands;
 using Application.Todos.Queries;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Models;
 
@@ -10,34 +11,18 @@ namespace WebAPI.Controllers;
 [Route("api/todos")]
 public sealed class TodosController : ControllerBase
 {
-    private readonly GetTodosQueryHandler _getTodosHandler;
-    private readonly GetTodoByIdQueryHandler _getTodoByIdHandler;
-    private readonly CreateTodoCommandHandler _createTodoHandler;
-    private readonly UpdateTodoCommandHandler _updateTodoHandler;
-    private readonly DeleteTodoCommandHandler _deleteTodoHandler;
-    private readonly CompleteTodoCommandHandler _completeTodoHandler;
+    private readonly ISender _sender;
 
-    public TodosController(
-        GetTodosQueryHandler getTodosHandler,
-        GetTodoByIdQueryHandler getTodoByIdHandler,
-        CreateTodoCommandHandler createTodoHandler,
-        UpdateTodoCommandHandler updateTodoHandler,
-        DeleteTodoCommandHandler deleteTodoHandler,
-        CompleteTodoCommandHandler completeTodoHandler)
+    public TodosController(ISender sender)
     {
-        _getTodosHandler = getTodosHandler;
-        _getTodoByIdHandler = getTodoByIdHandler;
-        _createTodoHandler = createTodoHandler;
-        _updateTodoHandler = updateTodoHandler;
-        _deleteTodoHandler = deleteTodoHandler;
-        _completeTodoHandler = completeTodoHandler;
+        _sender = sender;
     }
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<TodoResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        var todos = await _getTodosHandler.HandleAsync(
+        var todos = await _sender.Send(
             new GetTodosQuery(),
             cancellationToken);
         var response = todos.Select(MapToResponse).ToList();
@@ -50,7 +35,7 @@ public sealed class TodosController : ControllerBase
         int id,
         CancellationToken cancellationToken)
     {
-        var todo = await _getTodoByIdHandler.HandleAsync(
+        var todo = await _sender.Send(
             new GetTodoByIdQuery(id),
             cancellationToken);
 
@@ -62,7 +47,7 @@ public sealed class TodosController : ControllerBase
         CreateTodoRequest request,
         CancellationToken cancellationToken)
     {
-        var todo = await _createTodoHandler.HandleAsync(
+        var todo = await _sender.Send(
             new CreateTodoCommand(request.Description),
             cancellationToken);
         var response = MapToResponse(todo);
@@ -76,7 +61,7 @@ public sealed class TodosController : ControllerBase
         UpdateTodoRequest request,
         CancellationToken cancellationToken)
     {
-        await _updateTodoHandler.HandleAsync(
+        await _sender.Send(
             new UpdateTodoCommand(id, request.Description),
             cancellationToken);
 
@@ -88,7 +73,7 @@ public sealed class TodosController : ControllerBase
         int id,
         CancellationToken cancellationToken)
     {
-        await _deleteTodoHandler.HandleAsync(
+        await _sender.Send(
             new DeleteTodoCommand(id),
             cancellationToken);
 
@@ -100,7 +85,7 @@ public sealed class TodosController : ControllerBase
         int id,
         CancellationToken cancellationToken)
     {
-        await _completeTodoHandler.HandleAsync(
+        await _sender.Send(
             new CompleteTodoCommand(id),
             cancellationToken);
 
